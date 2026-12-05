@@ -122,7 +122,7 @@ class MainActivity : Activity() {
 
         startBtn = Button(this)
         startBtn.text = "ইনস্টল শুরু করুন"
-        startBtn.setOnClickListener { onStart() }
+        startBtn.setOnClickListener { startInstall() }
         root.addView(startBtn)
 
         pickBtn = Button(this)
@@ -175,7 +175,7 @@ class MainActivity : Activity() {
 
     private fun setStatus(t: String) { main.post { status.text = t } }
 
-    private fun setProgress(p: Int) {
+    private fun updateProgress(p: Int) {
         main.post { bar.isIndeterminate = false; bar.progress = p }
     }
 
@@ -224,7 +224,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun onStart() {
+    private fun startInstall() {
         if (busy) return
         val host = ipField.text.toString().trim()
         if (!Regex("^\\d{1,3}(\\.\\d{1,3}){3}$").matches(host)) { toast("সঠিক IP লিখুন"); return }
@@ -288,7 +288,7 @@ class MainActivity : Activity() {
                         got += n
                         if (total > 0) {
                             val p = (got * 100 / total).toInt()
-                            if (p != last) { last = p; setProgress(p) }
+                            if (p != last) { last = p; updateProgress(p) }
                         }
                     }
                 }
@@ -397,7 +397,7 @@ class MainActivity : Activity() {
                 logln(if (pwOk) "\nroot পাসওয়ার্ড বদলানো হয়েছে" else "\nসতর্কতা: পাসওয়ার্ড বদল নিশ্চিত হয়নি")
             }
 
-            setProgress(100)
+            updateProgress(100)
             if (pwOk) setStatus("ইনস্টল সম্পন্ন ✓") else setStatus("ইনস্টল সম্পন্ন, পাসওয়ার্ড অনিশ্চিত ⚠")
             val url = "http://$host:8888"
             logln("ড্যাশবোর্ড: $url (ব্রাউজারে খুলতে মোবাইল ডেটা বন্ধ রাখুন)")
@@ -432,7 +432,7 @@ class MainActivity : Activity() {
                         os.write(data, off, n)
                         off += n
                         val p = (off.toLong() * 100 / data.size).toInt()
-                        if (p != last) { last = p; setProgress(p) }
+                        if (p != last) { last = p; updateProgress(p) }
                     }
                     os.flush()
                     s.shutdownOutput()
@@ -466,7 +466,7 @@ class MainActivity : Activity() {
     /** Fallback: push base64 text through the telnet session itself (slow, but needs no extra port). */
     private fun uploadB64(t: Telnet, data: ByteArray, hash: String) {
         logln("base64 পদ্ধতিতে পাঠানো হচ্ছে (ধীর, অপেক্ষা করুন)…")
-        setProgress(0)
+        updateProgress(0)
         t.exec("rm -f /tmp/qm_s.b64 /tmp/qm_s.tar.gz", 15000)
         t.exec("stty -echo", 8000)
         t.clear()
@@ -482,7 +482,7 @@ class MainActivity : Activity() {
             os.write(10)
             p += n
             val pct = (p.toLong() * 100 / enc.size).toInt()
-            if (pct != last) { last = pct; setProgress(pct) }
+            if (pct != last) { last = pct; updateProgress(pct) }
         }
         os.flush()
         t.send("\u0004")
